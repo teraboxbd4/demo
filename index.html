@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Adsgram Telegram Mini App</title>
+    
+    <!-- Adsgram SDK যুক্ত করা -->
+    <script src="https://api.adsgram.ai/js/sdk.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background-color: #f0f2f5;
+            margin: 0;
+            text-align: center;
+        }
+        h2 { color: #333; margin-bottom: 20px; }
+        
+        .btn-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 80%;
+            max-width: 300px;
+        }
+
+        button {
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s;
+            color: white;
+        }
+
+        button:active { transform: scale(0.98); }
+
+        /* Interstitial Button Style */
+        .btn-int { background-color: #8e44ad; } /* Purple */
+        
+        /* Reward Button Style */
+        .btn-reward { background-color: #27ae60; } /* Green */
+
+        #status {
+            margin-top: 25px;
+            font-size: 14px;
+            color: #555;
+            padding: 10px;
+            border-radius: 5px;
+            background: #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Adsgram Demo</h2>
+
+    <div class="btn-container">
+        <!-- Interstitial Ad Button -->
+        <button class="btn-int" onclick="showInterstitial()">📺 Show Interstitial Ad</button>
+
+        <!-- Rewarded Ad Button -->
+        <button class="btn-reward" onclick="showReward()">🎁 Watch Video & Earn</button>
+    </div>
+
+    <div id="status">Status: Ready to show ads</div>
+
+    <script>
+        // আপনার দেওয়া ব্লক আইডিগুলো
+        const interstitialBlockId = "int-18091";
+        const rewardBlockId = "18092";
+
+        // ১. Interstitial কন্ট্রোলার সেটআপ
+        const IntController = window.Adsgram.init({ blockId: interstitialBlockId });
+
+        // ২. Reward কন্ট্রোলার সেটআপ
+        const RewardController = window.Adsgram.init({ blockId: rewardBlockId });
+
+        const statusDiv = document.getElementById('status');
+
+        // --- Interstitial Ad দেখানোর ফাংশন ---
+        function showInterstitial() {
+            statusDiv.innerText = "Status: Loading Interstitial...";
+            
+            IntController.show().then((result) => {
+                // যখন ইউজার অ্যাড দেখে শেষ করবে বা অ্যাড বন্ধ করবে
+                console.log('Interstitial closed', result);
+                statusDiv.innerText = "Status: Interstitial Ad Shown/Closed.";
+                statusDiv.style.color = "#8e44ad";
+            }).catch((result) => {
+                // যদি কোনো এরর হয়
+                console.error('Interstitial Error', result);
+                statusDiv.innerText = "Status: Failed to load Interstitial.";
+                statusDiv.style.color = "red";
+            });
+        }
+
+        // --- Rewarded Ad দেখানোর ফাংশন ---
+        function showReward() {
+            statusDiv.innerText = "Status: Loading Video Ad...";
+            
+            RewardController.show().then((result) => {
+                // যখন ইউজার সফলভাবে ভিডিও দেখবে
+                console.log('Reward Granted', result);
+                statusDiv.innerText = "Status: Success! You earned 100 Coins! 💰";
+                statusDiv.style.color = "green";
+                
+                // TODO: এখানে ইউজারের ব্যালেন্স বাড়ানোর কোড লিখবেন।
+                // যেমন: userBalance += 100;
+                
+            }).catch((result) => {
+                // যদি ইউজার ভিডিও মাঝপথে কেটে দেয় বা এরর হয়
+                console.log('Reward Skipped/Error', result);
+                statusDiv.innerText = "Status: Ad Skipped. No Reward.";
+                statusDiv.style.color = "red";
+            });
+        }
+    </script>
+
+</body>
+</html>
